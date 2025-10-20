@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Memory Game</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #a8dadc, #f1faee);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    h1 {
+      color: #1d3557;
+      margin-bottom: 20px;
+    }
+
+    .game-board {
+      display: grid;
+      grid-template-columns: repeat(4, 100px);
+      grid-gap: 15px;
+      justify-content: center;
+    }
+
+    .card {
+      width: 100px;
+      height: 100px;
+      background-color: #457b9d;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      color: transparent;
+      cursor: pointer;
+      transition: transform 0.3s, background-color 0.3s;
+      user-select: none;
+    }
+
+    .card.flipped {
+      background-color: #f1faee;
+      color: #1d3557;
+      transform: rotateY(180deg);
+    }
+
+    .card.matched {
+      background-color: #2a9d8f;
+      color: white;
+      cursor: default;
+    }
+
+    button {
+      margin-top: 20px;
+      background-color: #1d3557;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: background-color 0.3s;
+    }
+
+    button:hover {
+      background-color: #457b9d;
+    }
+
+    footer {
+      margin-top: 30px;
+      font-size: 14px;
+      color: #555;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🧠 Memory Game</h1>
+  <div class="game-board" id="gameBoard"></div>
+  <button onclick="restartGame()">Restart Game</button>
+  <footer>Match all the pairs to win!</footer>
+
+  <script>
+    const emojis = ['🍀', '🌻', '🍄', '🍋', '🌸', '🍎', '🌞', '🦋'];
+    let cards = [...emojis, ...emojis];
+    let flippedCards = [];
+    let lockBoard = false;
+
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    function createBoard() {
+      const board = document.getElementById('gameBoard');
+      board.innerHTML = '';
+      shuffle(cards).forEach(symbol => {
+        const card = document.createElement('div');
+        card.classList.add('card');
+        card.textContent = symbol;
+        card.addEventListener('click', () => flipCard(card));
+        board.appendChild(card);
+      });
+    }
+
+    function flipCard(card) {
+      if (lockBoard || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+
+      card.classList.add('flipped');
+      flippedCards.push(card);
+
+      if (flippedCards.length === 2) {
+        checkMatch();
+      }
+    }
+
+    function checkMatch() {
+      const [card1, card2] = flippedCards;
+      const isMatch = card1.textContent === card2.textContent;
+
+      if (isMatch) {
+        card1.classList.add('matched');
+        card2.classList.add('matched');
+        flippedCards = [];
+        checkWin();
+      } else {
+        lockBoard = true;
+        setTimeout(() => {
+          card1.classList.remove('flipped');
+          card2.classList.remove('flipped');
+          flippedCards = [];
+          lockBoard = false;
+        }, 800);
+      }
+    }
+
+    function checkWin() {
+      const matchedCards = document.querySelectorAll('.matched');
+      if (matchedCards.length === cards.length) {
+        setTimeout(() => {
+          alert('🎉 Congratulations! You matched all pairs!');
+        }, 300);
+      }
+    }
+
+    function restartGame() {
+      flippedCards = [];
+      lockBoard = false;
+      cards = [...emojis, ...emojis];
+      createBoard();
+    }
+
+    // Initialize game
+    createBoard();
+  </script>
+</body>
+</html>
